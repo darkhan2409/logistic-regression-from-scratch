@@ -1,0 +1,13 @@
+# Development dependencies — not needed to run the pipeline.
+#
+# mypy - static type checking, configured in mypy.ini
+#
+# Install on top of the runtime requirements:
+#   pip install -r requirements.txt -r requirements-dev.txt
+#
+# Then check the sources:
+#   mypy src
+
+-r requirements.txt
+
+mypy>=1.8

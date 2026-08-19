@@ -1,0 +1,157 @@
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+# Все пути считаем от корня проекта,
+# чтобы скрипт запускался из любой директории
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+# =========================
+# CONFIG
+# =========================
+
+FEATURES = [
+    "age",
+    "monthly_income",
+    "loan_amount",
+    "existing_debt",
+    "late_payments",
+    "employment_years",
+]
+
+THRESHOLD = 0.5
+
+MODEL_PATH = PROJECT_ROOT / "data" / "model.npz"
+TEST_PATH = PROJECT_ROOT / "data/split/test.csv"
+
+
+# =========================
+# FUNCTIONS
+# =========================
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+
+# =========================
+# LOAD MODEL
+# =========================
+
+model = np.load(MODEL_PATH)
+
+weights = model["weights"]
+bias = float(model["bias"])
+
+mean = model["mean"]
+std = model["std"]
+
+
+# =========================
+# LOAD TEST
+# =========================
+
+test = pd.read_csv(TEST_PATH)
+
+X_test = test[FEATURES].to_numpy()
+y_test = test["repaid"].to_numpy()
+
+
+# =========================
+# STANDARDIZATION
+# =========================
+
+X_test = (X_test - mean) / std
+
+
+# =========================
+# PREDICTION
+# =========================
+
+z = X_test @ weights + bias
+
+probabilities = sigmoid(z)
+
+predictions = (
+    probabilities >= THRESHOLD
+).astype(int)
+
+
+# =========================
+# CONFUSION MATRIX
+# =========================
+
+# Предсказали 1, реально 1
+tp = np.sum(
+    (predictions == 1)
+    & (y_test == 1)
+)
+
+# Предсказали 0, реально 0
+tn = np.sum(
+    (predictions == 0)
+    & (y_test == 0)
+)
+
+# Предсказали 1, реально 0
+fp = np.sum(
+    (predictions == 1)
+    & (y_test == 0)
+)
+
+# Предсказали 0, реально 1
+fn = np.sum(
+    (predictions == 0)
+    & (y_test == 1)
+)
+
+
+# =========================
+# METRICS
+# =========================
+
+accuracy = (
+    (tp + tn)
+    / len(y_test)
+)
+
+precision = (
+    tp / (tp + fp)
+    if (tp + fp) > 0
+    else 0
+)
+
+recall = (
+    tp / (tp + fn)
+    if (tp + fn) > 0
+    else 0
+)
+
+f1 = (
+    2 * precision * recall
+    / (precision + recall)
+    if (precision + recall) > 0
+    else 0
+)
+
+
+# =========================
+# RESULT
+# =========================
+
+print(f"Test клиентов: {len(y_test)}")
+print(f"Threshold: {THRESHOLD}")
+
+print("\nConfusion Matrix:")
+print(f"TP: {tp}")
+print(f"TN: {tn}")
+print(f"FP: {fp}")
+print(f"FN: {fn}")
+
+print("\nМетрики:")
+print(f"Accuracy:  {accuracy:.4f}")
+print(f"Precision: {precision:.4f}")
+print(f"Recall:    {recall:.4f}")
+print(f"F1:        {f1:.4f}")

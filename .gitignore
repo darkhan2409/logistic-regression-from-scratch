@@ -1,0 +1,72 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# =========================
+# Virtual environments
+# =========================
+.venv/
+venv/
+env/
+ENV/
+
+# =========================
+# Tool caches
+# =========================
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+
+# =========================
+# IDE / editors
+# =========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# =========================
+# OS
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Secrets / local config
+# =========================
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+credentials.json
+
+# =========================
+# Generated data and models
+# =========================
+# Everything below is produced by the pipeline (01 -> 18) and can be
+# recreated from scratch, so it is not stored in Git.
+data/raw/
+data/split/
+data/features/
+data/external_split/
+*.npz
+
+# NOTE: data/external/realistic_test_20000.csv is intentionally NOT
+# ignored. It is the only input that no script generates, so the
+# repository must carry it for steps 09-12 to work after a clone.
